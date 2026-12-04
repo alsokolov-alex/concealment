@@ -1,146 +1,80 @@
-from src.processing import (
-    filter_by_currency,
-    filter_by_state,
-    process_bank_search,
-    sort_by_date,
-)
-from src.utils import (
-    get_transactions_from_csv,
-    get_transactions_from_excel,
-    get_transactions_from_json,
-    mask_number,
-)
+class Product:
+    """Класс товара интернет-магазина."""
 
-FILES_BY_MENU = {
-    "1": "data/operations.json",
-    "2": "data/transactions.csv",
-    "3": "data/transactions_excel.xlsx",
-}
+    name: str
+    description: str
+    price: float
+    quantity: int
 
-VALID_STATUSES = {"EXECUTED", "CANCELED", "PENDING"}
+    def __init__(self, name: str, description: str, price: float, quantity: int) -> None:
+        self.name = name
+        self.description = description
+        self.price = price
+        self.quantity = quantity
 
 
-def choice_of_file(file_path: str) -> list[dict]:
-    """Выбирает функцию чтения в зависимости от расширения файла."""
-    extension = file_path.rsplit(".", 1)[-1].lower()
+class Category:
+    """Класс категории товаров интернет-магазина."""
 
-    if extension == "json":
-        return get_transactions_from_json(file_path)
-    elif extension == "csv":
-        return get_transactions_from_csv(file_path)
-    elif extension in ("xlsx", "xls"):
-        return get_transactions_from_excel(file_path)
-    else:
-        print("Неизвестный формат файла. Поддерживаются: json, csv, xlsx")
-        return []
+    name: str
+    description: str
+    products: list
 
+    category_count = 0
+    product_count = 0
 
-def ask_yes_no(question: str) -> bool:
-    """Задаёт вопрос Да/Нет и возвращает True/False."""
-    answer = input(question + " ").strip().lower()
-    return answer in ("да", "yes", "y", "д")
+    def __init__(self, name: str, description: str, products: list) -> None:
+        self.name = name
+        self.description = description
+        self.products = products
 
-
-def ask_status() -> str:
-    """Запрашивает статус, повторяя ввод до корректного значения."""
-    while True:
-        status = input(
-            "Введите статус, по которому необходимо выполнить фильтрацию.\n"
-            "Доступные для фильтровки статусы: EXECUTED, CANCELED, PENDING\n"
-        ).strip().upper()
-
-        if status in VALID_STATUSES:
-            print(f'Операции отфильтрованы по статусу "{status}"')
-            return status
-
-        print(f'Статус операции "{status}" недоступен.')
-
-
-def format_transaction(transaction: dict) -> str:
-    """Форматирует одну транзакцию для вывода в консоль."""
-    date_raw = transaction.get("date", "")
-    if date_raw and date_raw[4] == "-":
-        year, month, day = date_raw[:10].split("-")
-        date = f"{day}.{month}.{year}"
-    else:
-        date = date_raw[:10] if date_raw else "—"
-
-    description = transaction.get("description", "Нет описания") or "Нет описания"
-
-    nested = transaction.get("operationAmount") or {}
-    amount = nested.get("amount", transaction.get("amount", "0"))
-    currency = nested.get("currency", {})
-    code = currency.get("code", transaction.get("currency_code", ""))
-    if isinstance(amount, float) and amount == int(amount):
-        amount = int(amount)
-    currency_out = "руб." if str(code).upper() == "RUB" else code
-
-    # Новое: маскируем номера карт и счетов перед выводом
-    from_info = mask_number(transaction.get("from") or "")
-    to_info = mask_number(transaction.get("to") or "")
-    3
-    # Стрелка только если есть и отправитель, и получатель
-    if from_info and to_info:
-        route = f"{from_info} -> {to_info}"
-    else:
-        route = from_info or to_info
-
-    lines = [f"{date} {description}"]
-    if route:
-        lines.append(route)
-    lines.append(f"Сумма: {amount} {currency_out}")
-    return "\n".join(lines)
-
-
-def main() -> None:
-    print("Привет! Добро пожаловать в программу работы с банковскими транзакциями.")
-    print("Выберите необходимый пункт меню:")
-    print("1. Получить информацию о транзакциях из JSON-файла")
-    print("2. Получить информацию о транзакциях из CSV-файла")
-    print("3. Получить информацию о транзакциях из XLSX-файла")
-
-    choice = input().strip()
-
-    if choice not in FILES_BY_MENU:
-        print("Некорректный пункт меню. Программа завершена.")
-        return
-
-    file_path = FILES_BY_MENU[choice]
-    print(f"Для обработки выбран файл: {file_path}")
-
-    transactions = choice_of_file(file_path)
-    if not transactions:
-        print("Не удалось загрузить транзакции из файла.")
-        return
-
-    status = ask_status()
-    result = filter_by_state(transactions, status)
-
-    if ask_yes_no("Отсортировать операции по дате? Да/Нет"):
-        direction = input("Отсортировать по возрастанию или по убыванию? ").strip().lower()
-        # Ваша sort_by_date по умолчанию сортирует по убыванию (descending=True)
-        descending = "возраст" not in direction
-        result = sort_by_date(result, descending=descending)
-
-    if ask_yes_no("Выводить только рублевые транзакции? Да/Нет"):
-        result = filter_by_currency(result, "RUB")
-
-    if ask_yes_no("Отфильтровать список транзакций по определенному слову в описании? Да/Нет"):
-        search = input("Введите слово для поиска: ").strip()
-        if search:
-            result = process_bank_search(result, search)
-
-    print("Распечатываю итоговый список транзакций...\n")
-
-    if not result:
-        print("Не найдено ни одной транзакции, подходящей под ваши условия фильтрации")
-        return
-
-    print(f"Всего банковских операций в выборке: {len(result)}\n")
-    for transaction in result:
-        print(format_transaction(transaction))
-        print()
+        Category.category_count += 1
+        Category.product_count += len(products)
 
 
 if __name__ == "__main__":
-    main()
+    product1 = Product("Samsung Galaxy S23 Ultra", "256GB, Серый цвет, 200MP камера", 180000.0, 5)
+    product2 = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
+    product3 = Product("Xiaomi Redmi Note 11", "1024GB, Синий", 31000.0, 14)
+
+    print(product1.name)
+    print(product1.description)
+    print(product1.price)
+    print(product1.quantity)
+
+    print(product2.name)
+    print(product2.description)
+    print(product2.price)
+    print(product2.quantity)
+
+    print(product3.name)
+    print(product3.description)
+    print(product3.price)
+    print(product3.quantity)
+
+    category1 = Category(
+        "Смартфоны",
+        "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций" " для удобства жизни",
+        [product1, product2, product3],
+    )
+
+    print(category1.name == "Смартфоны")
+    print(category1.description)
+    print(len(category1.products))
+    print(category1.category_count)
+    print(category1.product_count)
+
+    product4 = Product('55" QLED 4K', "Фоновая подсветка", 123000.0, 7)
+    category2 = Category(
+        "Телевизоры",
+        "Современный телевизор, который позволяет наслаждаться просмотром," " станет вашим другом и помощником",
+        [product4],
+    )
+
+    print(category2.name)
+    print(category2.description)
+    print(len(category2.products))
+    print(category2.products)
+
+    print(Category.category_count)
+    print(Category.product_count)
