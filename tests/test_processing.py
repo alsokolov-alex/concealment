@@ -52,6 +52,7 @@ def test_sort_by_date_desc() -> None:
     ]
     result = sort_by_date(records, descending=True)
     # по убыванию: 2024-03-01, 2024-02-01, 2024-01-01
+
     assert [tx["id"] for tx in result] == [2, 3, 1]
 
 
@@ -93,14 +94,11 @@ def test_missing_date_key() -> None:
         {"id": 3, "date": "2024-01-01"},
     ]
     result = sort_by_date(records, descending=True)
-    # ожидаем: сначала даты по убыванию, потом без даты
     assert [tx["id"] for tx in result] == [1, 3, 2]
 
 
 def test_iso_datetime_sorting() -> None:
-    """
-    ISO-строки сортируются лексикографически корректно.
-    """
+
     records: List[Dict[str, Any]] = [
         {"id": 1, "date": "2024-05-10T10:00:00"},
         {"id": 2, "date": "2024-05-10T09:00:00"},

@@ -40,10 +40,6 @@ def filter_by_currency(records: list[dict], currency_code: str = "RUB") -> list[
     """
     Возвращает только операции в заданной валюте.
 
-    Понимает оба формата данных:
-    - вложенный (JSON): operationAmount.currency.code
-    - плоский (CSV/XLSX): currency_code
-
     :param records: список словарей с транзакциями
     :param currency_code: код валюты (по умолчанию 'RUB')
     :return: отфильтрованный список словарей
