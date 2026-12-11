@@ -27,7 +27,6 @@ def sort_by_date(records: list[dict], descending: bool = True) -> list[dict]:
     :param descending: если True — по убыванию, иначе по возрастанию
     :return: новый отсортированный список (исходный не меняется)
     """
-
     def parse_date(item: dict) -> str:
         """Превращает строку даты в строку формата ISO для сортировки."""
 
