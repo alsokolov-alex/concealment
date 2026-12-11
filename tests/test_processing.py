@@ -37,7 +37,7 @@ def test_missing_state_key_excluded() -> None:
     records: List[Dict[str, Any]] = [
         {"id": 1, "state": "EXECUTED"},
         {"id": 2},  # нет ключа state
-        {"id": 3, "status": "EXECUTED"}, # ключ иной
+        {"id": 3, "status": "EXECUTED"},  # ключ иной
     ]
     result = filter_by_state(records, "EXECUTED")
     assert len(result) == 1
