@@ -30,6 +30,7 @@ def sort_by_date(records: list[dict], descending: bool = True) -> list[dict]:
 
     def parse_date(item: dict) -> str:
         """Превращает строку даты в строку формата ISO для сортировки."""
+
         raw = str(item.get("date", "")).strip()
         return raw[:19] if raw else ""
 
