@@ -14,7 +14,6 @@ class TestGetTransactionsFromJson:
 
     def test_reads_valid_file(self, sample_transactions: list[dict], tmp_path: Path) -> None:
         """Корректный файл возвращает список словарей."""
-
         file = tmp_path / "operations.json"
         file.write_text(json.dumps(sample_transactions), encoding="utf-8")
 

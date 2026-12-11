@@ -37,7 +37,7 @@ def test_missing_state_key_excluded() -> None:
     records: List[Dict[str, Any]] = [
         {"id": 1, "state": "EXECUTED"},
         {"id": 2},  # нет ключа state
-        {"id": 3, "status": "EXECUTED"},  # другой ключ
+        {"id": 3, "status": "EXECUTED"}, # ключ иной
     ]
     result = filter_by_state(records, "EXECUTED")
     assert len(result) == 1
@@ -51,7 +51,7 @@ def test_sort_by_date_desc() -> None:
         {"id": 3, "date": "2024-02-01"},
     ]
     result = sort_by_date(records, descending=True)
-    # по убыванию: 2024-03-01, 2024-02-01, 2024-01-01
+    # по убыванию: 2024-03-01, 2024-02-01
 
     assert [tx["id"] for tx in result] == [2, 3, 1]
 
@@ -63,7 +63,7 @@ def test_sort_by_date_asc() -> None:
         {"id": 3, "date": "2024-02-01"},
     ]
     result = sort_by_date(records, descending=False)
-    # по возрастанию: 2024-01-01, 2024-02-01, 2024-03-01
+    # по возрастанию: 2024-01-01, 2024-02-01
     assert [tx["id"] for tx in result] == [1, 3, 2]
 
 
