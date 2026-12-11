@@ -36,9 +36,7 @@ def sort_by_date(records: list[dict], descending: bool = True) -> list[dict]:
     return sorted(records, key=parse_date, reverse=descending)
 
 
-def filter_by_currency(
-    records: list[dict], currency_code: str = "RUB"
-) -> list[dict]:
+def filter_by_currency(records: list[dict], currency_code: str = "RUB") -> list[dict]:
     """
     Возвращает только операции в заданной валюте.
 
@@ -52,9 +50,7 @@ def filter_by_currency(
     """
     result = []
     for transaction in records:
-        currency = (
-            transaction.get("operationAmount", {}).get("currency", {}).get("code", "")
-        )
+        currency = transaction.get("operationAmount", {}).get("currency", {}).get("code", "")
         if not currency:
             currency = transaction.get("currency_code", "") or ""
 
@@ -94,9 +90,6 @@ def process_bank_operations(data: list[dict], categories: list[str]) -> dict[str
     for category in categories:
         pattern = re.compile(re.escape(category), re.IGNORECASE)
         counts[category] = sum(
-            1
-            for transaction in data
-            if transaction.get("description")
-            and pattern.search(transaction["description"])
+            1 for transaction in data if transaction.get("description") and pattern.search(transaction["description"])
         )
     return counts
