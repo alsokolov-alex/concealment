@@ -1,21 +1,13 @@
 """Функции генерации JSON-ответов для веб-страниц."""
+
 import json
 import logging
 from typing import Dict, List, Optional
 
 from pandas import DataFrame
 
-from src.utils import (
-    filter_by_period,
-    get_cards_info,
-    get_currency_rates,
-    get_greeting,
-    get_period_start,
-    get_stock_prices,
-    get_top_transactions,
-    parse_date,
-    read_transactions_excel,
-)
+from src.utils import (filter_by_period, get_cards_info, get_currency_rates, get_greeting, get_period_start,
+                       get_stock_prices, get_top_transactions, parse_date, read_transactions_excel)
 
 logger = logging.getLogger(__name__)
 
@@ -56,8 +48,7 @@ def events_page(date_str: str, path_to_file: str, settings: Dict, period: str = 
     grouped = main_expenses.groupby("Категория")["Сумма платежа"].sum().sort_values(ascending=False)
 
     main_section: Dict[str, float] = {
-        str(category): round(float(value))
-        for category, value in grouped.head(MAIN_CATEGORIES_COUNT).items()
+        str(category): round(float(value)) for category, value in grouped.head(MAIN_CATEGORIES_COUNT).items()
     }
     rest = round(float(grouped.iloc[MAIN_CATEGORIES_COUNT:].sum()))
     if rest:
@@ -81,8 +72,11 @@ def events_page(date_str: str, path_to_file: str, settings: Dict, period: str = 
             "total_amount": round(float(abs(income["Сумма платежа"].sum()))),
             "main": {
                 category: round(float(value))
-                for category, value in income.groupby("Категория")["Сумма платежа"].sum()
-                .apply(abs).sort_values(ascending=False).items()
+                for category, value in income.groupby("Категория")["Сумма платежа"]
+                .sum()
+                .apply(abs)
+                .sort_values(ascending=False)
+                .items()
             },
         },
         "currency_rates": get_currency_rates(settings.get("user_currencies", [])),
