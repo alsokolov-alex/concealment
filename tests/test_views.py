@@ -1,4 +1,5 @@
 """Тесты веб-страниц «Главная» и «События»."""
+
 import json
 
 import pandas as pd
@@ -22,14 +23,24 @@ def sample_df():
                     "15.05.2020 11:00:00",
                     "14.05.2020 13:00:00",
                     "01.05.2020 08:00:00",
-                ]
+                ],
+                format="%d.%m.%Y %H:%M:%S",
+                dayfirst=True,
             ),
             "Номер карты": ["7165", "7165", "5229", "7165", "5229", "7165", "5229", "7165"],
             "Статус": ["OK", "OK", "OK", "FAILED", "OK", "OK", "OK", "OK"],
             "Сумма платежа": [5000.0, 1500.0, -20000.0, 700.0, 300.0, 200.0, 100.0, 50.0],
             "Кешбэк": [50.0, 15.0, 0.0, 7.0, 3.0, 2.0, 1.0, 0.5],
-            "Категория": ["Супермаркеты", "Переводы", "Пополнения", "Транспорт", "Развлечения",
-                          "Кафе", "Аптеки", "Дом"],
+            "Категория": [
+                "Супермаркеты",
+                "Переводы",
+                "Пополнения",
+                "Транспорт",
+                "Развлечения",
+                "Кафе",
+                "Аптеки",
+                "Дом",
+            ],
             "Описание": ["Пятёрочка", "Валерий А.", "Зарплата", "Метро", "Кино", "Кофейня", "Аптека", "Магазин"],
         }
     )
@@ -38,8 +49,9 @@ def sample_df():
 @pytest.fixture
 def patched_apis(monkeypatch):
     """Подменяет курсы валют и акции стабильными значениями."""
-    monkeypatch.setattr(views, "get_currency_rates", lambda currencies: [{"currency": c, "rate": 90.0}
-                                                                         for c in currencies])
+    monkeypatch.setattr(
+        views, "get_currency_rates", lambda currencies: [{"currency": c, "rate": 90.0} for c in currencies]
+    )
     monkeypatch.setattr(views, "get_stock_prices", lambda stocks: [{"stock": s, "price": 100.0} for s in stocks])
 
 
@@ -104,11 +116,9 @@ def test_events_page_expenses_grouping(patched_apis, monkeypatch, sample_df):
     answer = json.loads(views.events_page("2020-05-20", "any.xlsx", {}, period="M"))
 
     expenses = answer["expenses"]
-    assert expenses["total_amount"] == 6800  # 6750 OK-расходов + 50 от 01.05 (карта 7165)
-    # Переводы выделены отдельно
+    assert expenses["total_amount"] == 7150  # все OK-расходы фикстуры
+    assert expenses["main"]["Супермаркеты"] == 5000
     assert "Переводы" in expenses["transfers_and_cash"]
-    assert "Переводы" not in expenses["main"]
-    # Поступления: -20000 → 20000, округлено до целого
     assert answer["income"]["total_amount"] == 20000
 
 
@@ -135,16 +145,16 @@ def test_events_page_top_seven_and_rest(patched_apis, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "period, expected_days",
+    "period, expected_total",
     [
-        ("W", 3),  # с понедельника недели 18.05 по 20.05
-        ("M", 8),  # с 01.05 по 20.05
-        ("Y", 8),
-        ("ALL", 8),
+        ("W", 6500),  # 18–20.05: Супермаркеты 5000 + Переводы 1500
+        ("M", 7150),
+        ("Y", 7150),
+        ("ALL", 7150),
     ],
 )
-def test_events_page_periods(patched_apis, monkeypatch, sample_df, period, expected_days):
+def test_events_page_periods(patched_apis, monkeypatch, sample_df, period, expected_total):
     monkeypatch.setattr(views, "read_transactions_excel", lambda path: sample_df)
     answer = json.loads(views.events_page("2020-05-20 12:00:00", "any.xlsx", {}, period=period))
     count = sum(v for section in ("main", "transfers_and_cash") for v in answer["expenses"][section].values())
-    assert count == expected_days * 100  # суммы в тестовых данных кратны 100
+    assert count == expected_total

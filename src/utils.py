@@ -1,8 +1,9 @@
 """Вспомогательные функции проекта."""
+
 import logging
 import re
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, cast
 
 import pandas as pd
 import requests
@@ -37,9 +38,10 @@ def read_transactions_excel(path: str) -> pd.DataFrame:
 
 
 def filter_by_period(df: pd.DataFrame, date: datetime, start: datetime) -> pd.DataFrame:
-    """Оставляет транзакции от start до date включительно."""
-    mask = (df["Дата операции"] >= start) & (df["Дата операции"] <= date)
-    return df[mask].copy()
+    """Оставляет транзакции за дни от start до date включительно (время суток не учитывается)."""
+    dates = df["Дата операции"].dt.normalize()
+    mask = (dates >= pd.Timestamp(start).normalize()) & (dates <= pd.Timestamp(date).normalize())
+    return cast(pd.DataFrame, df[mask].copy())
 
 
 def get_period_start(date: datetime, period: str) -> datetime:
@@ -60,7 +62,7 @@ def get_greeting(date: datetime) -> str:
         return "Доброе утро"
     if 12 <= hour < 18:
         return "Добрый день"
-    if hour >= 18:
+    if 18 <= hour < 23:
         return "Добрый вечер"
     return "Доброй ночи"
 
@@ -124,7 +126,9 @@ def get_stock_prices(stocks: List[str]) -> List[Dict]:
                 timeout=10,
             )
             response.raise_for_status()
-            price = response.json() if response.headers.get("content-type", "").startswith("application/json") else None
+            price = (
+                response.json() if response.headers.get("content-type", "").startswith("application/json") else None
+            )
             if price is None:
                 lines = response.text.strip().splitlines()
                 if len(lines) >= 2:

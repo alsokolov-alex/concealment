@@ -1,19 +1,20 @@
 """Сервисы: кешбэк, Инвесткопилка и поиск."""
+
 import json
 import logging
 import re
-import pandas as pd
 from functools import reduce
 from math import ceil
 from typing import Any, Dict, List
 
+import pandas as pd
 from pandas import DataFrame
 
 from src.utils import DATE_FORMAT, parse_date
 
 logger = logging.getLogger(__name__)
 
-PHONE_PATTERN = r"(?:\+7|8)[\s\-()]*\d{3}[\s\-()]*\d{3}[\s\-()]*\d{2}[\s\-()]*\d{2}"
+PHONE_PATTERN = re.compile(r"(?:\+7|8)[\s\-]?\(?\d{3}\)?[\s\-]?\d{2,3}[\s\-]?\d{2}[\s\-]?\d{2}")
 PERSON_TRANSFER_PATTERN = r"^[А-ЯЁ][а-яё]+\s[А-ЯЁ]\.$"
 TRANSFER_CATEGORY = "Переводы"
 
@@ -70,10 +71,9 @@ def investment_bank(month: str, transactions: List[Dict[str, Any]], limit: int) 
 def simple_search(df: DataFrame, query: str) -> str:
     """Поиск транзакций по подстроке в описании или категории (без учёта регистра)."""
     query = query.lower()
-    mask = (
-            df["Описание"].astype(str).str.lower().str.contains(query, na=False)
-            | df["Категория"].astype(str).str.lower().str.contains(query, na=False)
-    )
+    mask = df["Описание"].astype(str).str.lower().str.contains(query, na=False) | df["Категория"].astype(
+        str
+    ).str.lower().str.contains(query, na=False)
     found = df[mask]
 
     result = [
@@ -110,8 +110,7 @@ def phone_number_search(df: DataFrame) -> str:
 def transfers_to_persons(df: DataFrame) -> str:
     """Возвращает транзакции категории «Переводы», где в описании есть имя и первая буква фамилии."""
     mask = (df["Категория"] == TRANSFER_CATEGORY) & (
-        df["Описание"].astype(str)
-        .apply(lambda text: bool(re.search(PERSON_TRANSFER_PATTERN, text)))
+        df["Описание"].astype(str).apply(lambda text: bool(re.search(PERSON_TRANSFER_PATTERN, text)))
     )
     found = df[mask]
 

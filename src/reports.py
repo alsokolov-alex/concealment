@@ -1,14 +1,14 @@
 """Отчёты с декоратором сохранения результата в файл."""
+
 import functools
 import json
 import logging
 import os
+from datetime import datetime
 from typing import Any, Callable, Optional
 
 import pandas as pd
 from pandas import DataFrame
-
-from datetime import datetime
 
 from src.utils import parse_date
 
@@ -27,7 +27,7 @@ def report_to_file(filename: Optional[str] = None) -> Callable:
             path = filename or DEFAULT_REPORT_FILE
             try:
                 if isinstance(result, DataFrame):
-                    result.to_json(path, orient="records", force_ascii=False, indent=2)
+                    result.to_json(path, orient="records", force_ascii=False, indent=2, date_format="iso")
                 else:
                     with open(path, "w", encoding="utf-8") as file:
                         json.dump(result, file, ensure_ascii=False, indent=2)
@@ -43,7 +43,7 @@ def report_to_file(filename: Optional[str] = None) -> Callable:
 
 def _last_three_months(df: DataFrame, date: datetime) -> DataFrame:
     """Оставляет транзакции за последние три месяца от переданной даты."""
-    start = date - pd.DateOffset(months=3)
+    start = (date - pd.DateOffset(months=3)).replace(day=1)
     dates = pd.to_datetime(df["Дата операции"], dayfirst=True, errors="coerce")
     mask = (dates >= start) & (dates <= date)
     expenses: DataFrame = df[mask & (df["Сумма платежа"] > 0)].copy()
@@ -56,9 +56,7 @@ def spending_by_category(transactions: DataFrame, category: str, date: Optional[
     """Траты по категории за последние три месяца от переданной даты."""
     target_date = parse_date(date)
     expenses = _last_three_months(transactions, target_date)
-    result = expenses[expenses["Категория"] == category][
-        ["Дата операции", "Сумма платежа", "Категория", "Описание"]
-    ]
+    result = expenses[expenses["Категория"] == category][["Дата операции", "Сумма платежа", "Категория", "Описание"]]
     logger.info("Отчёт по категории «%s»: %d транзакций", category, len(result))
     return result
 
@@ -77,7 +75,7 @@ def spending_by_weekday(transactions: DataFrame, date: Optional[str] = None) -> 
         5: "Суббота",
         6: "Воскресенье",
     }
-    expenses["День недели"] = expenses["Дата операции"].dt.weekday.map(weekdays)
+    expenses["День недели"] = expenses["Дата операции"].dt.day_of_week.map(weekdays)
     result = (
         expenses.groupby("День недели")["Сумма платежа"]
         .mean()
@@ -96,9 +94,7 @@ def spending_by_workday(transactions: DataFrame, date: Optional[str] = None) -> 
     """Средние траты в рабочие и выходные дни за последние три месяца."""
     target_date = parse_date(date)
     expenses = _last_three_months(transactions, target_date)
-    expenses["Тип дня"] = expenses["Дата операции"].dt.weekday.apply(
-        lambda d: "Выходной" if d >= 5 else "Рабочий"
-    )
+    expenses["Тип дня"] = expenses["Дата операции"].dt.day_of_week.apply(lambda d: "Выходной" if d >= 5 else "Рабочий")
     result = (
         expenses.groupby("Тип дня")["Сумма платежа"]
         .mean()

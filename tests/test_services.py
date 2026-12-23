@@ -1,4 +1,5 @@
 """Тесты сервисов: кешбэк, Инвесткопилка и три поиска."""
+
 import json
 
 import pandas as pd
@@ -12,7 +13,14 @@ def transactions_df():
     return pd.DataFrame(
         {
             "Дата операции": pd.to_datetime(
-                ["20.05.2020 15:30:00", "19.05.2020 10:00:00", "18.04.2020 12:00:00", "17.05.2020 09:00:00"]
+                [
+                    "20.05.2020 15:30:00",
+                    "19.05.2020 10:00:00",
+                    "18.04.2020 12:00:00",
+                    "17.05.2020 09:00:00",
+                ],
+                format="%d.%m.%Y %H:%M:%S",
+                dayfirst=True,
             ),
             "Сумма платежа": [5000.0, 1500.0, 700.0, 300.0],
             "Категория": ["Супермаркеты", "Переводы", "Супермаркеты", "Транспорт"],
@@ -40,7 +48,11 @@ def test_investment_bank_example_from_task():
 
 @pytest.mark.parametrize(
     "limit, expected",
-    [(10, 920.0), (50, 950.0), (100, 1000.0)],  # 1712+991+345: до 10 → 38+9+5
+    [
+        (10, 22.0),  # (1720-1712) + (1000-991) + (350-345)
+        (50, 52.0),
+        (100, 152.0),
+    ],
 )
 def test_investment_bank_limits(limit, expected):
     transactions = [
@@ -91,7 +103,7 @@ def test_simple_search_no_results(transactions_df):
 def test_phone_number_search(description, found):
     df = pd.DataFrame(
         {
-            "Дата операции": pd.to_datetime(["20.05.2020 15:30:00"]),
+            "Дата операции": pd.to_datetime(["20.05.2020 15:30:00"], format="%d.%m.%Y %H:%M:%S", dayfirst=True),
             "Сумма платежа": [100.0],
             "Категория": ["Связь"],
             "Описание": [description],
@@ -104,7 +116,9 @@ def test_phone_number_search(description, found):
 def test_transfers_to_persons():
     df = pd.DataFrame(
         {
-            "Дата операции": pd.to_datetime(["20.05.2020", "19.05.2020", "18.05.2020", "17.05.2020"]),
+            "Дата операции": pd.to_datetime(
+                ["20.05.2020", "19.05.2020", "18.05.2020", "17.05.2020"], format="%d.%m.%Y", dayfirst=True
+            ),
             "Сумма платежа": [500.0, 1000.0, 700.0, 300.0],
             "Категория": ["Переводы", "Переводы", "Переводы", "Супермаркеты"],
             "Описание": ["Валерий А.", "Сергей Захаров", "Магнит", "Пятёрочка"],

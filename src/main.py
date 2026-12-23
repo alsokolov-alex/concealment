@@ -1,11 +1,10 @@
 """Демонстрация работы всех функций курсовой."""
-import json
 
+import json
 from typing import Any, cast
 
 from src import reports, services, views
 from src.utils import read_transactions_excel, setup_logging
-
 
 FILE = "data/operations.xlsx"
 
