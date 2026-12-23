@@ -104,3 +104,17 @@ python src/main.py
 pytest
 
 ### Тест покрытия
+```
+coverage.py v7.17.0, created at 2026-12-23 18:59 +0300
+
+File	 	statements	missing	excluded	 	coverage
+src\__init__.py	 	0	0	0	 	100%
+src\__pycache__\__init__.py	 	0	0	0	 	100%
+src\__pycache__\main.py	 	52	52	0	 	0%
+src\main.py	 	20	20	0	 	0%
+src\reports.py	 	59	4	0	 	93%
+src\services.py	 	49	0	0	 	100%
+src\utils.py	 	97	43	0	 	56%
+src\views.py	 	34	0	0	 	100%
+Total	 	311	119	0	 	62%
+```
