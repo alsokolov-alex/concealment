@@ -56,16 +56,19 @@ def events_page(date_str: str, path_to_file: str, settings: Dict, period: str = 
     grouped = main_expenses.groupby("Категория")["Сумма платежа"].sum().sort_values(ascending=False)
 
     main_section: Dict[str, float] = {
-        category: round(float(value)) for category, value in grouped.head(MAIN_CATEGORIES_COUNT).items()
+        str(category): round(float(value))
+        for category, value in grouped.head(MAIN_CATEGORIES_COUNT).items()
     }
     rest = round(float(grouped.iloc[MAIN_CATEGORIES_COUNT:].sum()))
     if rest:
         main_section["Остальное"] = rest
 
     transfer_section: Dict[str, float] = {
-        category: round(float(value))
-        for category, value in transfers.groupby("Категория")["Сумма платежа"].sum()
-        .sort_values(ascending=False).items()
+        str(category): round(float(value))
+        for category, value in transfers.groupby("Категория")["Сумма платежа"]
+        .sum()
+        .sort_values(ascending=False)
+        .items()
     }
 
     answer = {

@@ -64,14 +64,16 @@ def investment_bank(month: str, transactions: List[Dict[str, Any]], limit: int) 
         if tr["Сумма операции"] > 0
     )
     logger.info("Инвесткопилка за %s при шаге %d: %.2f", month, limit, saved)
-    return round(saved, 2)
+    return float(round(saved, 2))
 
 
 def simple_search(df: DataFrame, query: str) -> str:
     """Поиск транзакций по подстроке в описании или категории (без учёта регистра)."""
     query = query.lower()
-    mask = df["Описание"].astype(str).str.lower().str.contains(query, na=False) | \
-           df["Категория"].astype(str).str.lower().str.contains(query, na=False)
+    mask = (
+            df["Описание"].astype(str).str.lower().str.contains(query, na=False)
+            | df["Категория"].astype(str).str.lower().str.contains(query, na=False)
+    )
     found = df[mask]
 
     result = [
@@ -107,8 +109,10 @@ def phone_number_search(df: DataFrame) -> str:
 
 def transfers_to_persons(df: DataFrame) -> str:
     """Возвращает транзакции категории «Переводы», где в описании есть имя и первая буква фамилии."""
-    mask = (df["Категория"] == TRANSFER_CATEGORY) & \
-           df["Описание"].astype(str).apply(lambda text: bool(re.search(PERSON_TRANSFER_PATTERN, text)))
+    mask = (df["Категория"] == TRANSFER_CATEGORY) & (
+        df["Описание"].astype(str)
+        .apply(lambda text: bool(re.search(PERSON_TRANSFER_PATTERN, text)))
+    )
     found = df[mask]
 
     result = [

@@ -69,7 +69,7 @@ def get_cards_info(df: pd.DataFrame) -> List[Dict]:
     """Расходы и кешбэк по каждой карте."""
     cards = []
     for card, group in df.groupby("Номер карты"):
-        if not re.fullmatch(r"\d{4}", card):
+        if not re.fullmatch(r"\d{4}", str(card)):
             continue
         expenses = group.loc[group["Сумма платежа"] > 0, "Сумма платежа"].sum()
         cashback = round(expenses / 100, 2)
@@ -148,4 +148,3 @@ def parse_date(date_str: Optional[str]) -> datetime:
         except ValueError:
             continue
     raise ValueError(f"Неизвестный формат даты: {date_str}")
-

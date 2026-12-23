@@ -1,10 +1,14 @@
 """Демонстрация работы всех функций курсовой."""
 import json
 
+from typing import Any, cast
+
 from src import reports, services, views
 from src.utils import read_transactions_excel, setup_logging
 
+
 FILE = "data/operations.xlsx"
+
 
 with open("user_settings.json", encoding="utf-8") as settings_file:
     settings = json.load(settings_file)
@@ -18,7 +22,8 @@ print(views.events_page("2020-05-20", FILE, settings, period="M"))
 
 # Сервисы
 print(services.profitable_cashback_categories(df, 2020, 5))
-print(services.investment_bank("2020-05", df.to_dict("records"), 50))
+records = cast(list[dict[str, Any]], df.to_dict("records"))
+print(services.investment_bank("2020-05", records, 50))
 print(services.simple_search(df, "перевод"))
 print(services.phone_number_search(df))
 print(services.transfers_to_persons(df))

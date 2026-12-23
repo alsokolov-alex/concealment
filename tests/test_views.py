@@ -28,7 +28,8 @@ def sample_df():
             "Статус": ["OK", "OK", "OK", "FAILED", "OK", "OK", "OK", "OK"],
             "Сумма платежа": [5000.0, 1500.0, -20000.0, 700.0, 300.0, 200.0, 100.0, 50.0],
             "Кешбэк": [50.0, 15.0, 0.0, 7.0, 3.0, 2.0, 1.0, 0.5],
-            "Категория": ["Супермаркеты", "Переводы", "Пополнения", "Транспорт", "Развлечения", "Кафе", "Аптеки", "Дом"],
+            "Категория": ["Супермаркеты", "Переводы", "Пополнения", "Транспорт", "Развлечения",
+                          "Кафе", "Аптеки", "Дом"],
             "Описание": ["Пятёрочка", "Валерий А.", "Зарплата", "Метро", "Кино", "Кофейня", "Аптека", "Магазин"],
         }
     )
@@ -37,7 +38,8 @@ def sample_df():
 @pytest.fixture
 def patched_apis(monkeypatch):
     """Подменяет курсы валют и акции стабильными значениями."""
-    monkeypatch.setattr(views, "get_currency_rates", lambda currencies: [{"currency": c, "rate": 90.0} for c in currencies])
+    monkeypatch.setattr(views, "get_currency_rates", lambda currencies: [{"currency": c, "rate": 90.0}
+                                                                         for c in currencies])
     monkeypatch.setattr(views, "get_stock_prices", lambda stocks: [{"stock": s, "price": 100.0} for s in stocks])
 
 
